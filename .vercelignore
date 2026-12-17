@@ -1,0 +1,39 @@
+# Zoey Wallet - RC3 STAGING bundle only (zoey-rc3-staging). Not part of the accepted candidate 438baeb6.
+# Allowlist mode, as documented by Vercel: ignore everything at the root, then re-include only what the deployed
+# site and the FastAPI function need. Anything new or unexpected at the root stays OUT by default.
+/*
+!api
+!backend
+!assets
+!vercel.json
+!requirements.txt
+!*.html
+!contact.js
+!favicon.ico
+!favicon.svg
+!apple-touch-icon.png
+
+# Never upload, even inside the re-included folders:
+__pycache__
+*.pyc
+*.pyo
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.eml
+.venv
+venv
+captured-mail
+evidence
+tests
+tools
+migrations

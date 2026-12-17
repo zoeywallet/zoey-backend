@@ -1,0 +1,37 @@
+COL auth_codes.attempts integer null=NO def=0
+COL auth_codes.code_hmac character varying(64) null=NO def=-
+COL auth_codes.consumed_at timestamp with time zone null=YES def=-
+COL auth_codes.created_at timestamp with time zone null=NO def=-
+COL auth_codes.expires_at timestamp with time zone null=NO def=-
+COL auth_codes.id integer null=NO def=nextval
+COL auth_codes.purpose character varying(20) null=NO def=-
+COL auth_codes.superseded_at timestamp with time zone null=YES def=-
+COL auth_codes.user_id integer null=NO def=-
+COL auth_rate_limits.expires_at bigint null=NO def=-
+COL auth_rate_limits.hits integer null=NO def=0
+COL auth_rate_limits.key_hash character varying(64) null=NO def=-
+COL auth_rate_limits.window_start bigint null=NO def=-
+COL user_sessions.created_at timestamp with time zone null=NO def=now()
+COL user_sessions.expires_at timestamp with time zone null=NO def=-
+COL user_sessions.id integer null=NO def=nextval
+COL user_sessions.revoked_at timestamp with time zone null=YES def=-
+COL user_sessions.revoked_reason character varying(20) null=YES def=-
+COL user_sessions.sid_hash character varying(64) null=NO def=-
+COL user_sessions.user_id integer null=NO def=-
+IDX auth_codes CREATE INDEX ON public.auth_codes USING btree (expires_at)
+IDX auth_codes CREATE INDEX ON public.auth_codes USING btree (user_id, purpose)
+IDX auth_codes CREATE UNIQUE INDEX ON public.auth_codes USING btree (id)
+IDX auth_codes CREATE UNIQUE INDEX ON public.auth_codes USING btree (user_id, purpose) WHERE ((consumed_at IS NULL) AND (superseded_at IS NULL))
+IDX auth_rate_limits CREATE INDEX ON public.auth_rate_limits USING btree (expires_at)
+IDX auth_rate_limits CREATE UNIQUE INDEX ON public.auth_rate_limits USING btree (key_hash, window_start)
+IDX user_sessions CREATE INDEX ON public.user_sessions USING btree (expires_at)
+IDX user_sessions CREATE INDEX ON public.user_sessions USING btree (user_id)
+IDX user_sessions CREATE UNIQUE INDEX ON public.user_sessions USING btree (id)
+IDX user_sessions CREATE UNIQUE INDEX ON public.user_sessions USING btree (sid_hash)
+CON auth_codes c CHECK (((purpose)::text = ANY ((ARRAY['verify_email'::character varying, 'reset_password'::character varying])::text[])))
+CON auth_codes c CHECK ((attempts >= 0))
+CON auth_codes f FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+CON auth_codes p PRIMARY KEY (id)
+CON auth_rate_limits p PRIMARY KEY (key_hash, window_start)
+CON user_sessions f FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+CON user_sessions p PRIMARY KEY (id)

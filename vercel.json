@@ -1,8 +1,12 @@
 {
-  "version": 2,
-  "functions": {
-    "src/server.js": {
-      "includeFiles": "src/**/*.js"
-    }
-  }
+  "framework": null,
+  "redirects": [
+    { "source": "/((?!(?:assets|api|_vercel)/|(?:index|login|signup|legal|contact|dashboard|forgot-password|reset-password)\\.html$|contact\\.js$|favicon\\.(?:ico|svg)$|apple-touch-icon\\.png$|(?:login|signup|dashboard|404)$).+)", "destination": "/404", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/signup", "destination": "/signup.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/api/:path*", "destination": "/api/index" }
+  ]
 }
