@@ -47,7 +47,8 @@ RELEASE_PINS = {
     "contact.html": "dd09c92c6f681a725672a422077ffd46fc21035229c5a66ea699e93c2b8d1653",
     "forgot-password.html": "8dc1a9d69c338efef64fa58a60e64f479281a1785462a3030682cbcd505493c2",   # auth release
     "reset-password.html": "2f1d343eb26a7c4f44ecc67f156eb9e283da2ea765702a166dc6d9bff1f22062",
-    "signup.html": "82c531a7cb7a327cc60c75fcfecc3f0b6b4428f3b251a0921884582b16523888",   # auth release
+    # owner decision 2026-12-23: the visible illustration note removed (was 82c531a7...6523888, the auth release)
+    "signup.html": "5728eb792c77dbc8833a60390954357f94323f41032558d28575e12e8ffa5324",
     "contact.js": "f997741f2a45b673e6dce7bb671e15a64ca8b3159a4e4eb6f6b01e8d8003bbc9",
     "vercel.json": "0762e7c5c801b82ce09b57a2cf5d9841c1de6b0bd1b5e4c9b2a9ad3ce0986b64",
 }
@@ -83,9 +84,24 @@ def _text(rel: str) -> str:
     return (ROOT / rel).read_text(encoding="utf-8")
 
 
+# Owner decision 2026-12-23: the visible note under the signup artwork is removed (its alt-text disclosure stays).
+# Comparisons with EARLIER approved states first put that one line back (fail-closed), so their pins stay unchanged.
+SIGNUP_NOTE_REMOVED = '    <p class="su-art-note">Illustration only \u2014 not real account data or prices.</p>\n'
+SIGNUP_NOTE_ANCHOR = ("      </div>\n    </div>\n", "    </div>\n  </aside>\n")
+
+
+def _restore_removed_signup_note(text: str) -> str:
+    joined = SIGNUP_NOTE_ANCHOR[0] + SIGNUP_NOTE_ANCHOR[1]
+    assert text.count(joined) == 1 and SIGNUP_NOTE_REMOVED not in text, "signup note anchor not found exactly once"
+    return text.replace(joined, SIGNUP_NOTE_ANCHOR[0] + SIGNUP_NOTE_REMOVED + SIGNUP_NOTE_ANCHOR[1], 1)
+
+
 def _rc3(rel: str) -> str:
     """The page with the authorised auth-release edits undone (identity for every other page)."""
-    return A.revert_auth_release(_text(rel), rel)
+    text = _text(rel)
+    if rel == "signup.html":
+        text = _restore_removed_signup_note(text)
+    return A.revert_auth_release(text, rel)
 
 
 def _sha(data) -> str:
@@ -241,8 +257,10 @@ def test_rc3_no_attribution_line_and_original_spacing_under_the_cards():
     assert "Data provided by" not in page and "ticker-source" not in page and "tickerStatus" not in page
 
 
-def test_signup_artwork_has_a_visible_illustration_note():
+def test_signup_artwork_visible_note_removed_by_owner_decision_2026_12_23():
     page = _text("signup.html")
-    assert page.count('<p class="su-art-note">Illustration only \u2014 not real account data or prices.</p>') == 1
-    # the approved composition is untouched: the note is absolutely positioned outside the centred content
+    assert '<p class="su-art-note">' not in page and "Illustration only" not in page
+    # restoring exactly that one line gives back the previous release bytes (nothing else changed)
+    assert _sha(_restore_removed_signup_note(page)) == "82c531a7cb7a327cc60c75fcfecc3f0b6b4428f3b251a0921884582b16523888"
+    # its stylesheet rule is left in place (now unused), so no other byte of the page changes
     assert ".su-art-note{ position:absolute;" in page
